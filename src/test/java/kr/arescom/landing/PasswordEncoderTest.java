@@ -9,7 +9,7 @@ public class PasswordEncoderTest {
 
         PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-        String rawPassword = "admin1234";
+        String rawPassword = "20271215";
 //        String rawPassword = "1";
 
         String encodedPassword = passwordEncoder.encode(rawPassword);
