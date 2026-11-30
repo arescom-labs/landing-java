@@ -52,17 +52,15 @@ public interface AdhrncMngMapper {
 		    END) AS recentCount,
 		    (
 		        SELECT COUNT(*)
-		        FROM TB_LANDING_ADHRNC A
-    		  	, TB_LANDING_USER B
-    		  	WHERE A.EVENT_ID = B.EVENT_ID 
+		        FROM TB_LANDING_ADHRNC
+		        WHERE EVENT_ID = #{eventId}
 		        AND RGTR_ID <> 'LANDING'
 		    ) AS adminCount
 		FROM TB_LANDING_ADHRNC A
-    		  	, TB_LANDING_USER B
-		WHERE A.EVENT_ID = B.EVENT_ID 
+		WHERE A.EVENT_ID = #{eventId}
 		AND A.USE_AT = 'Y'
         """)
-    AdhrncMngSummaryVO selectAdhrncMngSummary();
+    AdhrncMngSummaryVO selectAdhrncMngSummary(@Param("eventId") Integer eventId);
 
     @Insert("""
         INSERT INTO TB_LANDING_ADHRNC (
@@ -89,7 +87,7 @@ public interface AdhrncMngMapper {
 	        , RGTR_ID
 	        , REG_DT
         ) VALUES (
-			  (SELECT EVENT_ID FROM TB_EVENT_MANAGE WHERE USE_AT = 'Y')
+			  #{eventId}
 	        , #{adhrncNm}
 	        ,  REPLACE(#{moblphon}, '-', '')
 	        , #{email}
@@ -140,7 +138,7 @@ public interface AdhrncMngMapper {
             , MDFR_ID = 'MNGR'
             , MDFCN_DT = NOW()
         WHERE ADHRNC_NO = #{adhrncNo}
-		AND  EVENT_ID = (SELECT EVENT_ID FROM TB_EVENT_MANAGE WHERE USE_AT = 'Y')
+		AND  EVENT_ID = #{eventId}
 		AND USE_AT = 'Y'
         """)
     int updateAdhrncMng(AdhrncVO adhrncVO);
@@ -149,8 +147,8 @@ public interface AdhrncMngMapper {
         UPDATE TB_LANDING_ADHRNC
         SET USE_AT = 'N'
         WHERE ADHRNC_NO = #{adhrncNo}
-        AND  EVENT_ID = (SELECT EVENT_ID FROM TB_EVENT_MANAGE WHERE USE_AT = 'Y')
+        AND  EVENT_ID = #{eventId}
     	AND USE_AT = 'Y'
         """)
-    int deleteAdhrncMng(@Param("adhrncNo") AdhrncVO vo);
+    int deleteAdhrncMng(AdhrncVO vo);
 }

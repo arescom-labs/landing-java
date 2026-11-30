@@ -29,6 +29,7 @@ import kr.arescom.landing.admin.mng.mapper.AdhrncMngMapper;
 import kr.arescom.landing.admin.mng.vo.AdhrncMngListResponseVO;
 import kr.arescom.landing.admin.mng.vo.AdhrncMngSearchVO;
 import kr.arescom.landing.admin.mng.vo.AdhrncMngSummaryVO;
+import kr.arescom.landing.core.config.LandingProperties;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -37,6 +38,12 @@ import lombok.RequiredArgsConstructor;
 public class AdhrncMngService {
 
     private final AdhrncMngMapper adhrncMngMapper;
+    private final LandingProperties landingProperties;
+
+    // 행사 ID는 화면 값이 아니라 설정값(landing.event-id) 사용
+    private void applyEventId(AdhrncVO vo) {
+        vo.setEventId(String.valueOf(landingProperties.eventId()));
+    }
 
     // 신청자 목록 조회
     public AdhrncMngListResponseVO selectAdhrncMngList(AdhrncMngSearchVO searchVO) {
@@ -53,7 +60,7 @@ public class AdhrncMngService {
 
     // 대시보드 통계 조회
     public AdhrncMngSummaryVO selectAdhrncMngSummary() {
-        return adhrncMngMapper.selectAdhrncMngSummary();
+        return adhrncMngMapper.selectAdhrncMngSummary(landingProperties.eventId());
     }
 
     // 신청자 등록
@@ -62,6 +69,7 @@ public class AdhrncMngService {
 
 //        validateAdhrnc(adhrncVO);
 
+        applyEventId(adhrncVO);
         return adhrncMngMapper.insertAdhrncMng(adhrncVO);
     }
 
@@ -75,6 +83,7 @@ public class AdhrncMngService {
 
 //        validateAdhrnc(adhrncVO);
 
+        applyEventId(adhrncVO);
         int result = adhrncMngMapper.updateAdhrncMng(adhrncVO);
 
         if (result == 0) {
@@ -88,10 +97,11 @@ public class AdhrncMngService {
     @Transactional
     public int deleteAdhrncMng(AdhrncVO vo) {
 
-        if (vo == null) {
+        if (vo == null || vo.getAdhrncNo() == null) {
             throw new IllegalArgumentException("신청자 번호가 없습니다.");
         }
 
+        applyEventId(vo);
         int result = adhrncMngMapper.deleteAdhrncMng(vo);
 
         if (result == 0) {
@@ -350,6 +360,9 @@ public class AdhrncMngService {
         if (searchVO == null) {
             throw new IllegalArgumentException("검색 조건이 없습니다.");
         }
+
+        // 행사 ID는 화면 값이 아니라 설정값(landing.event-id) 사용
+        searchVO.setEventId(landingProperties.eventId());
 
         int page = searchVO.getPage() == null ? 1 : searchVO.getPage();
         int pageSize = searchVO.getPageSize() == null ? 15 : searchVO.getPageSize();

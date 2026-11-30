@@ -10,6 +10,11 @@ spring:
     username: idesk
     password: songdojcoms1
 
+# 랜딩 설정
+landing:
+  # 이 WAR가 사용하는 행사 ID (TB_EVENT_MANAGE.EVENT_ID). 행사마다 바꿔서 빌드/배포
+  event-id: 1
+
 # MyBatis 설정 (최신 버전은 mybatis-spring-boot-starter 3.x 기준)
 mybatis:
    type-aliases-package: kr.arescom.landing.**.vo

@@ -33,7 +33,7 @@ public interface AdhrncMapper {
 	        , RGTR_ID
 	        , REG_DT
 	    ) VALUES (
-			  (SELECT EVENT_ID FROM TB_EVENT_MANAGE WHERE USE_AT = 'Y')
+			  #{eventId}
 	        , #{adhrncNm}
 	        , #{moblphon}
 	        , #{email}

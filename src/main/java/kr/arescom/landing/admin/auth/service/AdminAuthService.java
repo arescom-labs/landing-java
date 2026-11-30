@@ -9,6 +9,7 @@ import kr.arescom.landing.admin.auth.mapper.AdminAuthMapper;
 import kr.arescom.landing.admin.auth.vo.AdminLoginRequest;
 import kr.arescom.landing.admin.auth.vo.AdminLoginResponse;
 import kr.arescom.landing.admin.auth.vo.AdminUserVO;
+import kr.arescom.landing.core.config.LandingProperties;
 import kr.arescom.landing.core.security.JwtTokenProvider;
 import lombok.RequiredArgsConstructor;
 
@@ -19,12 +20,14 @@ public class AdminAuthService {
     private final AdminAuthMapper adminAuthMapper;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
+    private final LandingProperties landingProperties;
 
     @Transactional(readOnly = true)
     public AdminLoginResponse login(AdminLoginRequest request) {
 
         // 관리자 계정 조회
-        AdminUserVO adminUser = adminAuthMapper.selectAdminUser(request.adminId());
+        AdminUserVO adminUser = adminAuthMapper.selectAdminUser(
+                request.adminId(), landingProperties.eventId());
 
         // 계정이 없는 경우
         if (adminUser == null) {

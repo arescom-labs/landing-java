@@ -39,23 +39,28 @@ public class AdhrncMngProvider {
 
     /**
      * 공통 검색 조건
+     *
+     * prefix : 파라미터 경로 접두어
+     *          - 목록/건수: searchVO 단일 파라미터라 "" (#{eventId})
+     *          - 엑셀: @Param("searchVO")로 감싸져 있어 "searchVO." (#{searchVO.eventId})
      */
-    private SQL createBaseSql(AdhrncMngSearchVO searchVO) {
+    private SQL createBaseSql(AdhrncMngSearchVO searchVO, String prefix) {
         SQL sql = new SQL();
         sql.FROM("TB_LANDING_ADHRNC A");
-        sql.FROM("TB_LANDING_USER B");
-        sql.WHERE("A.EVENT_ID = B.EVENT_ID");
+        // 설정된 행사(landing.event-id)의 신청자만 조회
+        sql.WHERE("A.EVENT_ID = #{" + prefix + "eventId}");
         sql.WHERE("A.USE_AT = 'Y'");
 
         if (searchVO.getKeyword() != null && !searchVO.getKeyword().trim().isEmpty()) {
+            String keyword = "#{" + prefix + "keyword}";
             sql.WHERE("""
                 (
-                    ADHRNC_NM LIKE CONCAT('%', #{keyword}, '%')
-                    OR MOBLPHON LIKE CONCAT('%', #{keyword}, '%')
-                    OR CUST_NM_01 LIKE CONCAT('%', #{keyword}, '%')
-                    OR CUST_NM_02 LIKE CONCAT('%', #{keyword}, '%')
+                    ADHRNC_NM LIKE CONCAT('%', :KEYWORD, '%')
+                    OR MOBLPHON LIKE CONCAT('%', :KEYWORD, '%')
+                    OR CUST_NM_01 LIKE CONCAT('%', :KEYWORD, '%')
+                    OR CUST_NM_02 LIKE CONCAT('%', :KEYWORD, '%')
                 )
-                """);
+                """.replace(":KEYWORD", keyword));
         }
         return sql;
     }
@@ -76,7 +81,7 @@ public class AdhrncMngProvider {
      * 목록 조회
      */
     public String selectAdhrncMngList(AdhrncMngSearchVO searchVO) {
-        SQL sql = createBaseSql(searchVO);
+        SQL sql = createBaseSql(searchVO, "");
         sql.SELECT(SELECT_COLUMNS);
         return sql.toString()
                 + " ORDER BY " + getOrderBy(searchVO.getSortType())
@@ -87,7 +92,7 @@ public class AdhrncMngProvider {
      * 전체 건수 조회
      */
     public String selectAdhrncMngCount(AdhrncMngSearchVO searchVO) {
-        SQL sql = createBaseSql(searchVO);
+        SQL sql = createBaseSql(searchVO, "");
         sql.SELECT("COUNT(*)");
         return sql.toString();
     }
@@ -104,7 +109,7 @@ public class AdhrncMngProvider {
         @SuppressWarnings("unchecked")
         List<String> columns = (List<String>) params.get("columns");
 
-        SQL sql = createBaseSql(searchVO);
+        SQL sql = createBaseSql(searchVO, "searchVO.");
 
         for (String column : columns) {
             sql.SELECT(column);

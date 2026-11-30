@@ -18,7 +18,7 @@ public interface AdminAuthMapper {
             , USER_OGDP_NM
         FROM TB_LANDING_USER
         WHERE USER_ID = #{userId}
-        AND EVENT_ID = (SELECT EVENT_ID FROM TB_EVENT_MANAGE WHERE USE_AT ='Y')
+        AND EVENT_ID = #{eventId}
 			""")
-    AdminUserVO selectAdminUser(@Param("userId") String userId);
+    AdminUserVO selectAdminUser(@Param("userId") String userId, @Param("eventId") Integer eventId);
 }
