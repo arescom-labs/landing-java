@@ -2,6 +2,8 @@ package kr.arescom.landing.advance.admin.mng.service;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -283,9 +285,7 @@ public class AdhrncMngService {
 
                     Object value = getColumnValue(data, columnName);
 
-                    cell.setCellValue(
-                        value == null ? "" : value.toString()
-                    );
+                    cell.setCellValue(formatExcelValue(columnName, value));
 
                     cell.setCellStyle(dataStyle);
                 }
@@ -319,6 +319,69 @@ public class AdhrncMngService {
         }
     }
 
+
+    // 엑셀 신청일시 표기 (관리자 목록과 같은 형식: 2026.12.05 15:34)
+    private static final DateTimeFormatter EXCEL_DATE_FORMAT =
+        DateTimeFormatter.ofPattern("yyyy.MM.dd HH:mm");
+
+    // 엑셀 셀 값 표기: 신청일시는 날짜 형식, 연락처는 하이픈
+    static String formatExcelValue(String columnName, Object value) {
+
+        if (value == null) {
+            return "";
+        }
+
+        if ("REG_DT".equalsIgnoreCase(columnName)) {
+            return formatDateTime(value);
+        }
+
+        if ("MOBLPHON".equalsIgnoreCase(columnName)) {
+            return formatPhone(value.toString());
+        }
+
+        return value.toString();
+    }
+
+    private static String formatDateTime(Object value) {
+
+        LocalDateTime dateTime = switch (value) {
+            case LocalDateTime ldt -> ldt;
+            case java.sql.Timestamp ts -> ts.toLocalDateTime();
+            case java.util.Date date -> new java.sql.Timestamp(date.getTime()).toLocalDateTime();
+            default -> {
+                // 문자열(2026-12-05 15:34:13 / 2026-12-05T15:34:13)
+                String text = value.toString().trim().replace(' ', 'T');
+                try {
+                    yield LocalDateTime.parse(text.length() > 19 ? text.substring(0, 19) : text);
+                } catch (RuntimeException e) {
+                    yield null;
+                }
+            }
+        };
+
+        return dateTime == null ? value.toString() : dateTime.format(EXCEL_DATE_FORMAT);
+    }
+
+    // 01012345678 → 010-1234-5678, 0212345678 → 02-1234-5678 (형식이 다르면 그대로)
+    static String formatPhone(String phone) {
+
+        String digits = phone.replaceAll("\\D", "");
+
+        if (digits.startsWith("02")) {
+            if (digits.length() == 9) {
+                return digits.replaceFirst("(\\d{2})(\\d{3})(\\d{4})", "$1-$2-$3");
+            }
+            if (digits.length() == 10) {
+                return digits.replaceFirst("(\\d{2})(\\d{4})(\\d{4})", "$1-$2-$3");
+            }
+        } else if (digits.length() == 10) {
+            return digits.replaceFirst("(\\d{3})(\\d{3})(\\d{4})", "$1-$2-$3");
+        } else if (digits.length() == 11) {
+            return digits.replaceFirst("(\\d{3})(\\d{4})(\\d{4})", "$1-$2-$3");
+        }
+
+        return phone;
+    }
 
     // Map 컬럼명 대소문자 대응
     private Object getColumnValue(
