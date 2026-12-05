@@ -320,9 +320,9 @@ public class AdhrncMngService {
     }
 
 
-    // 엑셀 신청일시 표기 (관리자 목록과 같은 형식: 2026.12.05 15:34)
+    // 엑셀 신청일시 표기 (예: 2026.12.05 15:34:13)
     private static final DateTimeFormatter EXCEL_DATE_FORMAT =
-        DateTimeFormatter.ofPattern("yyyy.MM.dd HH:mm");
+        DateTimeFormatter.ofPattern("yyyy.MM.dd HH:mm:ss");
 
     // 엑셀 셀 값 표기: 신청일시는 날짜 형식, 연락처는 하이픈
     static String formatExcelValue(String columnName, Object value) {
