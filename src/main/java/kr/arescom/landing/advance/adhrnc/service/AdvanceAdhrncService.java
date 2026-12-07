@@ -17,7 +17,7 @@ public class AdvanceAdhrncService {
 
 	public int insertAdhrnc(AdvanceAdhrncVO vo) {
 		// 행사 ID는 화면 값이 아니라 설정값(landing.event-id) 사용
-		vo.setEventId(String.valueOf(landingProperties.eventId()));
+		vo.setEventId(String.valueOf(landingProperties.requireEventId()));
 		return adhrncMapper.insertAdhrnc(vo);
 	}
 

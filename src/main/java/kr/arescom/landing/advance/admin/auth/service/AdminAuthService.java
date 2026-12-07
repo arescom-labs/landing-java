@@ -27,7 +27,7 @@ public class AdminAuthService {
 
         // 관리자 계정 조회
         AdminUserVO adminUser = adminAuthMapper.selectAdminUser(
-                request.adminId(), landingProperties.eventId());
+                request.adminId(), landingProperties.requireEventId());
 
         // 계정이 없는 경우
         if (adminUser == null) {

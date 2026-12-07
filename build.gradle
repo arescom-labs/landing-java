@@ -53,3 +53,10 @@ dependencies {
 tasks.named('test') {
 	useJUnitPlatform()
 }
+
+// 행사 설정(landing-vue project.ts 빌드 시 자동 생성)을 WAR에만 넣는다. 로컬 bootRun은 application.yml 값 사용
+tasks.withType(War).configureEach {
+	from('src/main/project') {
+		into 'WEB-INF/classes'
+	}
+}

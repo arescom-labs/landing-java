@@ -3,6 +3,7 @@ package kr.arescom.landing.onsite.adhrnc.service;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import kr.arescom.landing.core.config.LandingProperties;
 import kr.arescom.landing.core.util.QrCodeGenerator;
 import kr.arescom.landing.onsite.adhrnc.mapper.OnsiteAdhrncMapper;
 import kr.arescom.landing.onsite.adhrnc.vo.OnsiteAdhrncVO;
@@ -19,6 +20,13 @@ public class OnsiteAdhrncService {
 
 	private final OnsiteAdhrncMapper onsiteMapper;
 	private final QrCodeGenerator qrCodeGenerator;
+	private final LandingProperties landingProperties;
+
+	/** 행사 ID: project.ts(landing.event-id)에 있으면 그 값, 없으면 사용 중(USE_AT='Y')인 행사 */
+	private Integer resolveEventId() {
+		Integer configured = landingProperties.eventId();
+		return configured != null ? configured : onsiteMapper.selectActiveEventId();
+	}
 
 	/** 처리 결과 */
 	public enum Status { SUCCESS, EXIST, NOT_FOUND, NO_EVENT }
@@ -32,7 +40,7 @@ public class OnsiteAdhrncService {
 	/** 현장등록: 중복 확인 → 저장 → QR 생성 */
 	@Transactional
 	public Result regist(OnsiteAdhrncVO vo) {
-		Integer eventId = onsiteMapper.selectActiveEventId();
+		Integer eventId = resolveEventId();
 		if (eventId == null) {
 			return Result.of(Status.NO_EVENT);
 		}
@@ -56,7 +64,7 @@ public class OnsiteAdhrncService {
 	/** QR 다시 보기: 현재 행사에서 성함 + 휴대폰 번호로 조회 */
 	@Transactional(readOnly = true)
 	public Result findQr(String adhrncNm, String moblphon) {
-		Integer eventId = onsiteMapper.selectActiveEventId();
+		Integer eventId = resolveEventId();
 		if (eventId == null) {
 			return Result.of(Status.NO_EVENT);
 		}

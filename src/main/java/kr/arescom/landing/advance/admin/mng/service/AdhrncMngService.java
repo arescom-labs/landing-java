@@ -44,7 +44,7 @@ public class AdhrncMngService {
 
     // 행사 ID는 화면 값이 아니라 설정값(landing.event-id) 사용
     private void applyEventId(AdvanceAdhrncVO vo) {
-        vo.setEventId(String.valueOf(landingProperties.eventId()));
+        vo.setEventId(String.valueOf(landingProperties.requireEventId()));
     }
 
     // 신청자 목록 조회
@@ -62,7 +62,7 @@ public class AdhrncMngService {
 
     // 대시보드 통계 조회
     public AdhrncMngSummaryVO selectAdhrncMngSummary() {
-        return adhrncMngMapper.selectAdhrncMngSummary(landingProperties.eventId());
+        return adhrncMngMapper.selectAdhrncMngSummary(landingProperties.requireEventId());
     }
 
     // 신청자 등록
@@ -425,7 +425,7 @@ public class AdhrncMngService {
         }
 
         // 행사 ID는 화면 값이 아니라 설정값(landing.event-id) 사용
-        searchVO.setEventId(landingProperties.eventId());
+        searchVO.setEventId(landingProperties.requireEventId());
 
         int page = searchVO.getPage() == null ? 1 : searchVO.getPage();
         int pageSize = searchVO.getPageSize() == null ? 15 : searchVO.getPageSize();
