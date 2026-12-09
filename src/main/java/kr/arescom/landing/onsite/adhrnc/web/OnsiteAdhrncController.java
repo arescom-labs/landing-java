@@ -2,7 +2,6 @@ package kr.arescom.landing.onsite.adhrnc.web;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.regex.Pattern;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,6 +20,7 @@ import lombok.extern.slf4j.Slf4j;
  *
  * POST /api/portal/onsite/regist  → { result: S | exist | F, qrCode, adhrncNm, msg }
  * POST /api/portal/onsite/qr      → { result: S | N | F, qrCode, adhrncNm, msg }
+ *   qr 요청: { adhrncNm, moblphon } (scanKey=phone) 또는 { adhrncNm, email } (scanKey=email)
  */
 @Slf4j
 @RestController
@@ -28,16 +28,26 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class OnsiteAdhrncController {
 
-	private static final Pattern PHONE = Pattern.compile("^01[016789]\\d{7,8}$");
-
 	private final OnsiteAdhrncService service;
+
+	/**
+	 * 서버 검사는 최소한만: 성함 + 참가자 구분값(scanKey: 휴대폰 또는 이메일).
+	 * 그 밖의 필수 항목은 행사별 화면에서 검사한다.
+	 */
+	private String invalidMessage(OnsiteAdhrncVO vo) {
+		if (isBlank(vo.getAdhrncNm()) || !service.isValidKey(service.keyOf(vo))) {
+			return "성함과 " + service.keyLabel() + "을(를) 확인해 주세요.";
+		}
+		return null;
+	}
 
 	@PostMapping("/regist")
 	public ResponseEntity<Map<String, Object>> regist(@RequestBody OnsiteAdhrncVO vo) {
 		Map<String, Object> response = new HashMap<>();
 
-		if (isBlank(vo.getAdhrncNm()) || !PHONE.matcher(OnsiteAdhrncService.digits(vo.getMoblphon())).matches()) {
-			return fail(response, "성함과 휴대폰 번호를 확인해 주세요.");
+		String invalid = invalidMessage(vo);
+		if (invalid != null) {
+			return fail(response, invalid);
 		}
 
 		try {
@@ -51,7 +61,7 @@ public class OnsiteAdhrncController {
 				}
 				case EXIST -> {
 					response.put("result", "exist");
-					response.put("msg", "이미 등록된 휴대폰 번호입니다.");
+					response.put("msg", "이미 등록된 " + service.keyLabel() + "입니다.");
 				}
 				default -> {
 					return fail(response, "진행 중인 행사가 없습니다. 등록데스크에 문의해 주세요.");
@@ -68,12 +78,13 @@ public class OnsiteAdhrncController {
 	public ResponseEntity<Map<String, Object>> qr(@RequestBody OnsiteAdhrncVO vo) {
 		Map<String, Object> response = new HashMap<>();
 
-		if (isBlank(vo.getAdhrncNm()) || !PHONE.matcher(OnsiteAdhrncService.digits(vo.getMoblphon())).matches()) {
-			return fail(response, "성함과 휴대폰 번호를 확인해 주세요.");
+		String invalid = invalidMessage(vo);
+		if (invalid != null) {
+			return fail(response, invalid);
 		}
 
 		try {
-			Result result = service.findQr(vo.getAdhrncNm(), vo.getMoblphon());
+			Result result = service.findQr(vo);
 			switch (result.status()) {
 				case SUCCESS -> {
 					response.put("result", "S");

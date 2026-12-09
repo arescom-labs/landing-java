@@ -35,6 +35,38 @@ public interface OnsiteAdhrncMapper {
 		""")
 	int selectCountByPhone(@Param("eventId") Integer eventId, @Param("moblphon") String moblphon);
 
+	/** 현재 행사에서 같은 이메일로 등록된 건수 (scanKey=email, 앞뒤 공백·대소문자 무시) */
+	@Select("""
+		SELECT COUNT(*)
+		FROM TB_ADHRNC_MANAGE
+		WHERE EVENT_ID = #{eventId}
+		AND LOWER(TRIM(EMAIL)) = LOWER(#{email})
+		AND USE_AT = 'Y'
+		""")
+	int selectCountByEmail(@Param("eventId") Integer eventId, @Param("email") String email);
+
+	/** 현재 행사에서 성함 + 이메일로 참가자 조회 (scanKey=email, QR 다시 보기) */
+	@Select("""
+		SELECT
+			ADHRNC_NO
+			, EVENT_ID
+			, ADHRNC_NM
+			, MOBLPHON
+			, EMAIL
+			, BRCD_DATA
+		FROM TB_ADHRNC_MANAGE
+		WHERE EVENT_ID = #{eventId}
+		AND LOWER(TRIM(EMAIL)) = LOWER(#{email})
+		AND REPLACE(ADHRNC_NM, ' ', '') = REPLACE(#{adhrncNm}, ' ', '')
+		AND USE_AT = 'Y'
+		ORDER BY ADHRNC_NO DESC
+		LIMIT 1
+		""")
+	OnsiteAdhrncVO selectByNameAndEmail(
+			@Param("eventId") Integer eventId,
+			@Param("adhrncNm") String adhrncNm,
+			@Param("email") String email);
+
 	/**
 	 * 현재 행사에서 성함 + 휴대폰 번호로 참가자 조회 (QR 다시 보기)
 	 * - 휴대폰 하이픈, 성함 공백은 무시하고 비교
@@ -45,6 +77,7 @@ public interface OnsiteAdhrncMapper {
 			, EVENT_ID
 			, ADHRNC_NM
 			, MOBLPHON
+			, EMAIL
 			, BRCD_DATA
 		FROM TB_ADHRNC_MANAGE
 		WHERE EVENT_ID = #{eventId}
@@ -78,6 +111,7 @@ public interface OnsiteAdhrncMapper {
 			, MOBLPHON
 			, BRCD_DATA
 			, EMAIL
+			, NATION
 			, GDL_NO
 			, JRXML_TYPE
 			, EXT1
@@ -100,6 +134,7 @@ public interface OnsiteAdhrncMapper {
 			, #{moblphon}
 			, #{brcdData}
 			, #{email}
+			, #{nation}
 			, COALESCE(H.NEW_GDL_NO, 2001)
 			, CASE
 				WHEN E.JRXML_TYPE IS NULL OR E.JRXML_TYPE = '' THEN 'roll_base'

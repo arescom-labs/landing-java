@@ -16,13 +16,25 @@ import jakarta.validation.constraints.Positive;
  * eventId : 이 WAR가 사용하는 행사 ID (TB_EVENT_MANAGE.EVENT_ID)
  *           사전등록은 필수, 현장등록은 비어 있으면 사용 중(USE_AT='Y')인 행사
  * dbName  : 접속 DB 이름 (datasource URL 의 ${landing.db-name})
+ * scanKey : 현장등록 참가자 구분값 = QR 내용(BRCD_DATA) · 중복 확인 · QR 다시 보기 조회 기준
+ *           phone(휴대폰 번호, 기본) | email(이메일)
  */
 @Validated
 @ConfigurationProperties(prefix = "landing")
 public record LandingProperties(
         @Positive Integer eventId,
-        @NotBlank @Pattern(regexp = "^[A-Za-z0-9_]+$") String dbName
+        @NotBlank @Pattern(regexp = "^[A-Za-z0-9_]+$") String dbName,
+        ScanKey scanKey
 ) {
+
+    /** 현장등록 참가자 구분값 */
+    public enum ScanKey { PHONE, EMAIL }
+
+    public LandingProperties {
+        if (scanKey == null) {
+            scanKey = ScanKey.PHONE;
+        }
+    }
 
     /** 사전등록·관리자용: 행사 ID가 없으면 바로 실패 (project.ts eventId 누락) */
     public Integer requireEventId() {

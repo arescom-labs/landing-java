@@ -20,7 +20,8 @@ public class OnsiteAdhrncVO {
 	private String clsf;       // 직함
 	private String moblphon;   // 휴대폰(숫자만)
 	private String email;      // 이메일
-	private String brcdData;   // QR 내용
+	private String nation;     // 국적 (NATION)
+	private String brcdData;   // QR 내용 (scanKey에 따라 휴대폰 번호 또는 이메일)
 
 	private String ext1;       // 행사별 추가 항목 (unboxday: 웨비나 참석 여부)
 	private String ext2;       // (unboxday: 참여 경로)

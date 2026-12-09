@@ -15,9 +15,11 @@ spring:
 
 # 랜딩 설정
 landing:
-  # 로컬 개발용 값. 운영 WAR는 landing-vue project.ts(eventId·dbName) 값이 들어감
+  # 로컬 개발용 값. 운영 WAR는 landing-vue project.ts(eventId·dbName·scanKey) 값이 들어감
   event-id: 1
   db-name: arescom
+  # 현장등록 QR·중복 확인 기준: phone(휴대폰) | email(이메일)
+  scan-key: phone
 
 # MyBatis 설정 (최신 버전은 mybatis-spring-boot-starter 3.x 기준)
 mybatis:
